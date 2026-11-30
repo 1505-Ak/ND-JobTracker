@@ -23,15 +23,8 @@ export const ApplicationCalendar = ({ applications, onClose }: ApplicationCalend
   };
 
   const navigateMonth = (direction: 'prev' | 'next') => {
-    setCurrentDate((prev) => {
-      const newDate = new Date(prev);
-      if (direction === 'prev') {
-        newDate.setMonth(prev.getMonth() - 1);
-      } else {
-        newDate.setMonth(prev.getMonth() + 1);
-      }
-      return newDate;
-    });
+    const offset = direction === 'prev' ? -1 : 1;
+    setCurrentDate((prev) => new Date(prev.getFullYear(), prev.getMonth() + offset, 1));
   };
 
   const getApplicationsForDate = (day: number) => {
@@ -105,7 +98,7 @@ export const ApplicationCalendar = ({ applications, onClose }: ApplicationCalend
               <ChevronLeft className="h-4 w-4" />
             </Button>
 
-            <h2 className="text-lg font-semibold text-gray-900">
+            <h2 aria-live="polite" className="text-lg font-semibold text-gray-900">
               {monthNames[currentDate.getMonth()]} {currentDate.getFullYear()}
             </h2>
 
