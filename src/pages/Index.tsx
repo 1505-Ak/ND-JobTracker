@@ -182,12 +182,12 @@ const Index = () => {
       a.deadline ? a.deadline.toISOString().split('T')[0] : '',
       a.nextAction,
       a.priority,
-      a.notes.replace(/\n/g, ' '),
+      a.notes,
     ]);
     const csv = [header, ...rows]
       .map((r) => r.map((v) => `"${(v ?? '').toString().replace(/"/g, '""')}"`).join(','))
-      .join('\n');
-    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      .join('\r\n');
+    const blob = new Blob(['\uFEFF', csv], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
