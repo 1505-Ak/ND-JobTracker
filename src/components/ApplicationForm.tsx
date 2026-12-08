@@ -1,4 +1,4 @@
-import { localDateKey } from '@/lib/application-dates';
+import { applicationDateKey, localDateKey } from '@/lib/application-dates';
 import { useState } from 'react';
 import { X, Calendar as CalendarIcon, Briefcase } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -16,21 +16,22 @@ import {
 import type { JobApplication } from '@/pages/Index';
 
 interface ApplicationFormProps {
+  application?: JobApplication;
   onSubmit: (application: Omit<JobApplication, 'id'>) => void;
   onClose: () => void;
 }
 
-export const ApplicationForm = ({ onSubmit, onClose }: ApplicationFormProps) => {
-  const [formData, setFormData] = useState({
-    company: '',
-    position: '',
-    status: 'applied' as const,
-    dateApplied: localDateKey(new Date()),
-    nextAction: '',
-    deadline: '',
-    notes: '',
-    priority: 'medium' as const,
-  });
+export const ApplicationForm = ({ application, onSubmit, onClose }: ApplicationFormProps) => {
+  const [formData, setFormData] = useState(() => ({
+    company: application?.company ?? '',
+    position: application?.position ?? '',
+    status: application?.status ?? 'applied',
+    dateApplied: application ? applicationDateKey(application.dateApplied) : localDateKey(new Date()),
+    nextAction: application?.nextAction ?? '',
+    deadline: application?.deadline ? applicationDateKey(application.deadline) : '',
+    notes: application?.notes ?? '',
+    priority: application?.priority ?? 'medium',
+  }));
 
   const [errors, setErrors] = useState<Record<string, string>>({});
 
@@ -82,7 +83,7 @@ export const ApplicationForm = ({ onSubmit, onClose }: ApplicationFormProps) => 
           <div>
             <CardTitle className="text-xl font-semibold text-gray-900 flex items-center gap-2">
               <Briefcase className="h-5 w-5" />
-              Add New Application
+              {application ? 'Edit Application' : 'Add New Application'}
             </CardTitle>
             <p className="text-sm text-gray-600 mt-1">
               Take your time and fill this out completely. You're doing great! 🌟
@@ -262,7 +263,7 @@ export const ApplicationForm = ({ onSubmit, onClose }: ApplicationFormProps) => 
                 type="submit"
                 className="flex-1 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 focus:ring-2 focus:ring-blue-500"
               >
-                Add Application
+                {application ? 'Save Changes' : 'Add Application'}
               </Button>
             </div>
           </form>

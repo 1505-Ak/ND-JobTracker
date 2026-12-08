@@ -38,6 +38,7 @@ const Index = () => {
   const [applications, setApplications] = useState<JobApplication[]>([]);
   const [storageError, setStorageError] = useState('');
   const [showForm, setShowForm] = useState(false);
+  const [editingApplication, setEditingApplication] = useState<JobApplication | null>(null);
   const [showCalendar, setShowCalendar] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
   const [showOpenings, setShowOpenings] = useState(false);
@@ -128,7 +129,21 @@ const Index = () => {
   };
 
   const updateApplication = (id: string, updates: Partial<JobApplication>) => {
-    persistApplications((current) => current.map((app) => (app.id === id ? { ...app, ...updates } : app)));
+    return persistApplications((current) => current.map((app) => (app.id === id ? { ...app, ...updates } : app)));
+  };
+
+  const closeApplicationForm = () => {
+    setShowForm(false);
+    setEditingApplication(null);
+  };
+
+  const saveApplication = (details: Omit<JobApplication, 'id'>) => {
+    if (!editingApplication) {
+      addApplication(details);
+      return;
+    }
+
+    if (updateApplication(editingApplication.id, details)) closeApplicationForm();
   };
 
   const getStatusColor = (status: string) => {
@@ -425,6 +440,17 @@ const Index = () => {
                         </div>
 
                         <div className="flex flex-col gap-2 min-w-fit">
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            aria-label={`Edit application for ${app.company} ${app.position}`}
+                            onClick={() => {
+                              setEditingApplication(app);
+                              setShowForm(true);
+                            }}
+                          >
+                            Edit
+                          </Button>
                           <select
                             value={app.status}
                             onChange={(e) => updateApplication(app.id, { status: e.target.value as any })}
@@ -449,7 +475,13 @@ const Index = () => {
         </Card>
 
         {/* Application Form Modal */}
-        {showForm && <ApplicationForm onSubmit={addApplication} onClose={() => setShowForm(false)} />}
+        {showForm && (
+          <ApplicationForm
+            application={editingApplication ?? undefined}
+            onSubmit={saveApplication}
+            onClose={closeApplicationForm}
+          />
+        )}
 
         {/* Job Openings Modal */}
         {showOpenings && (
