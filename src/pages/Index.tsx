@@ -132,6 +132,12 @@ const Index = () => {
     return persistApplications((current) => current.map((app) => (app.id === id ? { ...app, ...updates } : app)));
   };
 
+  const removeApplication = (app: JobApplication) => {
+    if (!window.confirm(`Remove your ${app.position} application at ${app.company}?`)) return;
+
+    persistApplications((current) => current.filter(({ id }) => id !== app.id));
+  };
+
   const closeApplicationForm = () => {
     setShowForm(false);
     setEditingApplication(null);
@@ -450,6 +456,14 @@ const Index = () => {
                             }}
                           >
                             Edit
+                          </Button>
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            aria-label={`Remove application for ${app.company} ${app.position}`}
+                            onClick={() => removeApplication(app)}
+                          >
+                            Remove
                           </Button>
                           <select
                             value={app.status}
