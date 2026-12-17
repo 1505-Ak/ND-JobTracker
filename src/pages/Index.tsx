@@ -185,7 +185,13 @@ const Index = () => {
       a.notes,
     ]);
     const csv = [header, ...rows]
-      .map((r) => r.map((v) => `"${(v ?? '').toString().replace(/"/g, '""')}"`).join(','))
+      .map((row) => row.map((value) => {
+        // Keep formula-like values as text when opened in a spreadsheet.
+        const text = /^[=+@＝＋－＠-]/.test(value.trimStart()) || /^[\t\r\n]/.test(value)
+          ? "'" + value
+          : value;
+        return `"${text.replace(/"/g, '""')}"`;
+      }).join(','))
       .join('\r\n');
     const blob = new Blob(['\uFEFF', csv], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
