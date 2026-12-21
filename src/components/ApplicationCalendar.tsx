@@ -1,4 +1,4 @@
-import { applicationDateKey, formatApplicationDate, localDateKey } from '@/lib/application-dates';
+import { applicationDateKey, formatApplicationDate, hasActiveDeadline, localDateKey } from '@/lib/application-dates';
 import { useState } from 'react';
 import { X, Calendar as CalendarIcon, ChevronLeft, ChevronRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -203,8 +203,9 @@ export const ApplicationCalendar = ({ applications, onClose }: ApplicationCalend
               <h3 className="font-medium text-gray-900 mb-3">Upcoming Deadlines &amp; Actions</h3>
               <div className="space-y-2 max-h-32 overflow-y-auto">
                 {applications
-                  .filter((app) => app.deadline && applicationDateKey(app.deadline) >= localDateKey(today))
-                  .sort((a, b) => new Date(a.deadline!).getTime() - new Date(b.deadline!).getTime())
+                  .filter(hasActiveDeadline)
+                  .filter((app) => applicationDateKey(app.deadline) >= localDateKey(today))
+                  .sort((a, b) => a.deadline.getTime() - b.deadline.getTime())
                   .slice(0, 5)
                   .map((app) => (
                     <div
@@ -216,7 +217,7 @@ export const ApplicationCalendar = ({ applications, onClose }: ApplicationCalend
                         <span className="text-gray-600 ml-2">- {app.position}</span>
                       </div>
                       <Badge variant="outline" className="text-xs">
-                        {app.deadline && formatApplicationDate(app.deadline)}
+                        {formatApplicationDate(app.deadline)}
                       </Badge>
                     </div>
                   ))}

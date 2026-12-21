@@ -1,4 +1,4 @@
-import { applicationDateKey, formatApplicationDate, localDateKey } from '@/lib/application-dates';
+import { applicationDateKey, formatApplicationDate, hasActiveDeadline, localDateKey } from '@/lib/application-dates';
 import { useEffect, useState } from 'react';
 import {
   Plus,
@@ -98,8 +98,7 @@ const Index = () => {
     const now = new Date();
     const today = localDateKey(now);
     const tomorrow = localDateKey(new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1));
-    const soon = applications.filter((application) => {
-      if (!application.deadline) return false;
+    const soon = applications.filter(hasActiveDeadline).filter((application) => {
       const day = applicationDateKey(application.deadline);
       return day >= today && day <= tomorrow;
     });
