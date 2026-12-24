@@ -93,19 +93,13 @@ const Index = () => {
     if (largeText) document.body.classList.add('large-text');
   }, [highContrast, dyslexiaMode, darkMode, largeText]);
 
-  // gentle deadline reminder
-  useEffect(() => {
-    const now = new Date();
-    const today = localDateKey(now);
-    const tomorrow = localDateKey(new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1));
-    const soon = applications.filter(hasActiveDeadline).filter((application) => {
-      const day = applicationDateKey(application.deadline);
-      return day >= today && day <= tomorrow;
-    });
-    if (soon.length) {
-      toast({ title: '⏰ Heads-up!', description: `Deadlines today or tomorrow: ${soon.length}.` });
-    }
-  }, [applications, toast]);
+  const now = new Date();
+  const today = localDateKey(now);
+  const tomorrow = localDateKey(new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1));
+  const upcomingDeadlineCount = applications.filter(hasActiveDeadline).filter(({ deadline }) => {
+    const day = applicationDateKey(deadline);
+    return day >= today && day <= tomorrow;
+  }).length;
 
   const persistApplications = (change: (current: JobApplication[]) => JobApplication[]) => {
     try {
@@ -274,6 +268,19 @@ const Index = () => {
           <p role="alert" className="fixed inset-x-4 top-4 z-[60] mx-auto max-w-xl rounded border border-red-300 bg-red-50 p-3 text-red-900">
             {storageError}
           </p>
+        )}
+
+        {upcomingDeadlineCount > 0 && (
+          <div className="flex flex-wrap items-center gap-3 rounded-lg border border-blue-200 bg-blue-50 p-3 text-blue-950">
+            <p role="status">
+              {upcomingDeadlineCount === 1
+                ? '1 deadline today or tomorrow.'
+                : `${upcomingDeadlineCount} deadlines today or tomorrow.`}
+            </p>
+            <Button variant="outline" size="sm" onClick={() => setShowCalendar(true)}>
+              View deadlines
+            </Button>
+          </div>
         )}
 
         {/* Utility bar */}
