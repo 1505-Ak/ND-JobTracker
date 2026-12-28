@@ -18,7 +18,6 @@ import { ApplicationForm } from '@/components/ApplicationForm';
 import { ApplicationCalendar } from '@/components/ApplicationCalendar';
 import { AccessibilityPanel } from '@/components/AccessibilityPanel';
 import { JobOpenings } from '@/components/JobOpenings';
-import { useToast } from '@/hooks/use-toast';
 import Logo from '@/components/Logo';
 import { applicationStorageKey, loadApplications, saveApplications } from '@/lib/application-storage';
 
@@ -36,6 +35,7 @@ export interface JobApplication {
 
 const Index = () => {
   const [applications, setApplications] = useState<JobApplication[]>([]);
+  const [saveMessage, setSaveMessage] = useState('');
   const [storageError, setStorageError] = useState('');
   const [showForm, setShowForm] = useState(false);
   const [editingApplication, setEditingApplication] = useState<JobApplication | null>(null);
@@ -51,8 +51,6 @@ const Index = () => {
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<'all' | JobApplication['status']>('all');
   const [priorityFilter, setPriorityFilter] = useState<'all' | 'low' | 'medium' | 'high'>('all');
-
-  const { toast } = useToast();
 
   useEffect(() => {
     const refreshApplications = () => {
@@ -101,14 +99,19 @@ const Index = () => {
     return day >= today && day <= tomorrow;
   }).length;
 
-  const persistApplications = (change: (current: JobApplication[]) => JobApplication[]) => {
+  const persistApplications = (
+    change: (current: JobApplication[]) => JobApplication[],
+    message: string,
+  ) => {
     try {
       const updated = change(loadApplications());
       saveApplications(updated);
       setApplications(updated);
       setStorageError('');
+      setSaveMessage(message);
       return true;
     } catch {
+      setSaveMessage('');
       setStorageError('Changes could not be saved. Check that browser storage is available and has space.');
       return false;
     }
@@ -116,19 +119,21 @@ const Index = () => {
 
   const addApplication = (app: Omit<JobApplication, 'id'>) => {
     const newApp: JobApplication = { ...app, id: crypto.randomUUID() };
-    if (!persistApplications((current) => [...current, newApp])) return;
+    if (!persistApplications((current) => [...current, newApp], 'Application added.')) return;
     setShowForm(false);
-    toast({ title: 'Great job! 🎉', description: 'Your application has been added.' });
   };
 
   const updateApplication = (id: string, updates: Partial<JobApplication>) => {
-    return persistApplications((current) => current.map((app) => (app.id === id ? { ...app, ...updates } : app)));
+    return persistApplications(
+      (current) => current.map((app) => (app.id === id ? { ...app, ...updates } : app)),
+      'Application updated.',
+    );
   };
 
   const removeApplication = (app: JobApplication) => {
     if (!window.confirm(`Remove your ${app.position} application at ${app.company}?`)) return;
 
-    persistApplications((current) => current.filter(({ id }) => id !== app.id));
+    persistApplications((current) => current.filter(({ id }) => id !== app.id), 'Application removed.');
   };
 
   const closeApplicationForm = () => {
@@ -282,6 +287,10 @@ const Index = () => {
             </Button>
           </div>
         )}
+
+        <p role="status" className={saveMessage ? 'rounded-lg bg-green-50 p-3 text-green-900' : 'sr-only'}>
+          {saveMessage}
+        </p>
 
         {/* Utility bar */}
         <div className="flex flex-wrap gap-2 my-4 items-center">
