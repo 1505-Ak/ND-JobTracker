@@ -180,8 +180,8 @@ const Index = () => {
   // filters + sorting
   const query = search.trim().toLowerCase();
   const filtered = applications.filter((app) => {
-    const txt = `${app.company} ${app.position}`.toLowerCase();
-    const matchesSearch = txt.includes(query);
+    const matchesSearch = [`${app.company} ${app.position}`, app.notes, app.nextAction]
+      .some((value) => value.toLowerCase().includes(query));
     const matchesStatus = statusFilter === 'all' || app.status === statusFilter;
     const matchesPriority = priorityFilter === 'all' || app.priority === priorityFilter;
     return matchesSearch && matchesStatus && matchesPriority;
@@ -306,8 +306,8 @@ const Index = () => {
             <input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search company / position"
-              aria-label="Search company or position"
+              placeholder="Search applications"
+              aria-label="Search company, position, notes, or next action"
               className="pl-8 pr-3 py-1.5 border border-gray-300 rounded-md text-sm focus:ring-2 focus:ring-blue-500"
             />
           </div>
